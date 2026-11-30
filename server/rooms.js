@@ -7,7 +7,7 @@ export class GameError extends Error {
 const fail = (code, message) => { throw new GameError(code, message); };
 
 export class Rooms {
-  constructor({ emit = () => {}, log = () => {}, now = Date.now,
+  constructor({ emit = () => { }, log = () => { }, now = Date.now,
     setTimer = setTimeout, clearTimer = clearTimeout, roundMs = 10000, revealMs = 2600,
     maxRooms = 500, maxMembers = 32 } = {}) {
     Object.assign(this, { emit, log, now, setTimer, clearTimer, roundMs, revealMs, maxRooms, maxMembers });
@@ -19,9 +19,11 @@ export class Rooms {
     if (this.rooms.size >= this.maxRooms) fail('CAPACITY', 'Limite de salas atingido.');
     let code;
     do { code = randomBytes(3).toString('hex').toUpperCase(); } while (this.rooms.has(code));
-    const room = { code, version: 0, players: [null, null], members: new Set(), phase: 'waiting',
+    const room = {
+      code, version: 0, players: [null, null], members: new Set(), phase: 'waiting',
       matchId: null, roundId: 0, deadline: null, choices: [null, null], score: [0, 0],
-      wins: [0, 0], rematch: [false, false], result: null, winner: null, timer: null, notice: null };
+      wins: [0, 0], rematch: [false, false], result: null, winner: null, timer: null, notice: null
+    };
     this.rooms.set(code, room);
     return this.join(id, code);
   }
@@ -147,12 +149,14 @@ export class Rooms {
   }
   snapshot(r, id) {
     // Explicit allowlist: never serialize the internal room/choices object.
-    return { code: r.code, version: r.version, serverNow: this.now(), role: r.players.indexOf(id),
+    return {
+      code: r.code, version: r.version, serverNow: this.now(), role: r.players.indexOf(id),
       players: r.players.map(Boolean), spectators: r.members.size - r.players.filter(Boolean).length,
       phase: r.phase, matchId: r.matchId, roundId: r.roundId, deadline: r.deadline,
       confirmed: r.choices.map(x => x !== null), score: [...r.score], wins: [...r.wins],
       rematch: [...r.rematch], winner: r.winner, notice: r.notice,
-      result: r.result ? { ...r.result, choices: [...r.result.choices] } : null };
+      result: r.result ? { ...r.result, choices: [...r.result.choices] } : null
+    };
   }
   publish(r) {
     r.version++;

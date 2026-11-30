@@ -1,38 +1,119 @@
 <!doctype html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#11101c">
   <title>Duelo dos Feiticeiros</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E✦%3C/text%3E%3C/svg%3E">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E✦%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/styles.css">
   <script src="/socket.io/socket.io.js" defer></script>
   <script type="module" src="/js/main.js"></script>
 </head>
+
 <body>
   <div class="ambient" aria-hidden="true"></div>
-  <header class="topbar"><a class="brand" href="/" aria-label="Duelo dos Feiticeiros, início"><span class="brand-icon">✦</span><span>DUELO <small>DOS FEITICEIROS</small></span></a><span id="connection" class="connection">Conectando…</span></header>
+  <header class="topbar"><a class="brand" href="/" aria-label="Duelo dos Feiticeiros, início"><span
+        class="brand-icon">✦</span><span>DUELO <small>DOS FEITICEIROS</small></span></a><span id="connection"
+      class="connection">Conectando…</span></header>
   <main>
     <section id="lobby" class="lobby">
-      <div class="intro"><span class="eyebrow">ARENA MULTIPLAYER • EM TEMPO REAL</span><h1>Três elementos.<br>Uma disputa <em>mágica.</em></h1><p>Leia seu adversário. Prepare seu feitiço.<br>Conquiste três rodadas para dominar a arena.</p>
-        <div class="element-orbit" aria-hidden="true"><span class="orb fire">♨</span><span class="orb leaf">❧</span><span class="orb water">≈</span></div>
-        <div class="rules-inline"><span><b class="fire-text">Fogo</b> vence planta</span><span><b class="leaf-text">Planta</b> vence água</span><span><b class="water-text">Água</b> vence fogo</span></div>
+      <div class="intro"><span class="eyebrow">ARENA MULTIPLAYER • EM TEMPO REAL</span>
+        <h1>Três elementos.<br>Uma disputa <em>mágica.</em></h1>
+        <p>Leia seu adversário. Prepare seu feitiço.<br>Conquiste três rodadas para dominar a arena.</p>
+        <div class="element-orbit" aria-hidden="true"><span class="orb fire">♨</span><span
+            class="orb leaf">❧</span><span class="orb water">≈</span></div>
+        <div class="rules-inline"><span><b class="fire-text">Fogo</b> vence planta</span><span><b
+              class="leaf-text">Planta</b> vence água</span><span><b class="water-text">Água</b> vence fogo</span></div>
       </div>
-      <div class="lobby-card"><span class="eyebrow">SEU PRÓXIMO DUELO COMEÇA AQUI</span><h2>Entre na arena</h2><p>Convide alguém na mesma rede e descubra quem domina os elementos.</p><button id="create" class="primary wide" disabled>Criar uma sala <span>↗</span></button><div class="separator"><span>ou entre com um código</span></div><form id="join-form"><label for="room-code">Código da sala</label><div class="join-row"><input id="room-code" name="code" placeholder="Ex.: A3F901" maxlength="6" minlength="6" pattern="[a-fA-F0-9]{6}" autocomplete="off" spellcheck="false" required><button id="join" class="secondary" disabled>Entrar →</button></div></form><div class="lobby-note"><span>♧</span><p>2 feiticeiros por duelo<br><small>Chegou depois? Assista como espectador.</small></p></div></div>
+      <div class="lobby-card"><span class="eyebrow">SEU PRÓXIMO DUELO COMEÇA AQUI</span>
+        <h2>Entre na arena</h2>
+        <p>Convide alguém na mesma rede e descubra quem domina os elementos.</p><button id="create" class="primary wide"
+          disabled>Criar uma sala <span>↗</span></button>
+        <div class="separator"><span>ou entre com um código</span></div>
+        <form id="join-form"><label for="room-code">Código da sala</label>
+          <div class="join-row"><input id="room-code" name="code" placeholder="Ex.: A3F901" maxlength="6" minlength="6"
+              pattern="[a-fA-F0-9]{6}" autocomplete="off" spellcheck="false" required><button id="join"
+              class="secondary" disabled>Entrar →</button></div>
+        </form>
+        <div class="lobby-note"><span>♧</span>
+          <p>2 feiticeiros por duelo<br><small>Chegou depois? Assista como espectador.</small></p>
+        </div>
+      </div>
     </section>
 
     <section id="arena" hidden>
-      <div class="arena-toolbar"><div><span class="eyebrow">SALA DE DUELO</span><div class="code-row"><strong id="code"></strong><button id="copy" class="text-button">Copiar código ⧉</button></div></div><div class="room-meta"><span id="role" class="badge"></span><span id="spectators"></span><button id="leave" class="text-button">Sair da sala ↗</button></div></div>
-      <div class="arena-title"><span id="phase-label" class="eyebrow">PREPARANDO A ARENA</span><h1 id="status">Aguardando oponente</h1><p id="subtitle">Compartilhe o código da sala para começar.</p></div>
-      <div class="battlefield">
-        <article id="player-0" class="player player-fire"><div class="player-heading"><span>JOGADOR 1</span><span id="you-0" class="you" hidden>VOCÊ</span></div><div class="wizard" aria-hidden="true"><div class="wizard-aura"></div><div class="wizard-hat"></div><div class="wizard-face"><i></i><i></i></div><div class="wizard-beard"></div><div class="wizard-body"></div><div class="wizard-staff">✦</div></div><h2>Feiticeiro Âmbar</h2><p id="ready-0" class="ready">Aguardando</p><div id="spell-0" class="revealed-spell">✦</div><div id="score-0" class="score-dots" aria-label="Vitórias em rodadas"></div></article>
-        <div class="battle-center"><span class="eyebrow">RODADA <b id="round">—</b></span><div id="timer" class="timer" role="timer" aria-label="Segundos restantes">—</div><span class="versus">VS</span><div class="scoreboard"><strong id="score">0 : 0</strong><span>PRIMEIRO A 3 VITÓRIAS</span></div></div>
-        <article id="player-1" class="player player-water"><div class="player-heading"><span>JOGADOR 2</span><span id="you-1" class="you" hidden>VOCÊ</span></div><div class="wizard" aria-hidden="true"><div class="wizard-aura"></div><div class="wizard-hat"></div><div class="wizard-face"><i></i><i></i></div><div class="wizard-beard"></div><div class="wizard-body"></div><div class="wizard-staff">✦</div></div><h2>Feiticeiro Índigo</h2><p id="ready-1" class="ready">Aguardando</p><div id="spell-1" class="revealed-spell">✦</div><div id="score-1" class="score-dots" aria-label="Vitórias em rodadas"></div></article>
+      <div class="arena-toolbar">
+        <div><span class="eyebrow">SALA DE DUELO</span>
+          <div class="code-row"><strong id="code"></strong><button id="copy" class="text-button">Copiar código
+              ⧉</button></div>
+        </div>
+        <div class="room-meta"><span id="role" class="badge"></span><span id="spectators"></span><button id="leave"
+            class="text-button">Sair da sala ↗</button></div>
       </div>
-      <div class="controls"><div class="controls-title"><h2 id="choice-title">Escolha seu feitiço</h2><span id="choice-help">Sua escolha fica em segredo até a revelação.</span></div><div class="spells"><button class="spell fire" data-element="fogo"><span class="spell-icon">♨</span><span><strong>Fogo</strong><small>Vence planta</small></span><kbd>1</kbd></button><button class="spell leaf" data-element="planta"><span class="spell-icon">❧</span><span><strong>Planta</strong><small>Vence água</small></span><kbd>2</kbd></button><button class="spell water" data-element="agua"><span class="spell-icon">≈</span><span><strong>Água</strong><small>Vence fogo</small></span><kbd>3</kbd></button></div><button id="rematch" class="primary" hidden>Aceitar revanche ↻</button><p id="rematch-note" hidden></p></div>
-      <div class="session-bar"><span id="session-score">PARTIDAS NA SESSÃO • 0 : 0</span><span id="version"></span><span id="latency">Sincronizando relógio…</span></div>
+      <div class="arena-title"><span id="phase-label" class="eyebrow">PREPARANDO A ARENA</span>
+        <h1 id="status">Aguardando oponente</h1>
+        <p id="subtitle">Compartilhe o código da sala para começar.</p>
+      </div>
+      <div class="battlefield">
+        <article id="player-0" class="player player-fire">
+          <div class="player-heading"><span>JOGADOR 1</span><span id="you-0" class="you" hidden>VOCÊ</span></div>
+          <div class="wizard" aria-hidden="true">
+            <div class="wizard-aura"></div>
+            <div class="wizard-hat"></div>
+            <div class="wizard-face"><i></i><i></i></div>
+            <div class="wizard-beard"></div>
+            <div class="wizard-body"></div>
+            <div class="wizard-staff">✦</div>
+          </div>
+          <h2>Feiticeiro Âmbar</h2>
+          <p id="ready-0" class="ready">Aguardando</p>
+          <div id="spell-0" class="revealed-spell">✦</div>
+          <div id="score-0" class="score-dots" aria-label="Vitórias em rodadas"></div>
+        </article>
+        <div class="battle-center"><span class="eyebrow">RODADA <b id="round">—</b></span>
+          <div id="timer" class="timer" role="timer" aria-label="Segundos restantes">—</div><span
+            class="versus">VS</span>
+          <div class="scoreboard"><strong id="score">0 : 0</strong><span>PRIMEIRO A 3 VITÓRIAS</span></div>
+        </div>
+        <article id="player-1" class="player player-water">
+          <div class="player-heading"><span>JOGADOR 2</span><span id="you-1" class="you" hidden>VOCÊ</span></div>
+          <div class="wizard" aria-hidden="true">
+            <div class="wizard-aura"></div>
+            <div class="wizard-hat"></div>
+            <div class="wizard-face"><i></i><i></i></div>
+            <div class="wizard-beard"></div>
+            <div class="wizard-body"></div>
+            <div class="wizard-staff">✦</div>
+          </div>
+          <h2>Feiticeiro Índigo</h2>
+          <p id="ready-1" class="ready">Aguardando</p>
+          <div id="spell-1" class="revealed-spell">✦</div>
+          <div id="score-1" class="score-dots" aria-label="Vitórias em rodadas"></div>
+        </article>
+      </div>
+      <div class="controls">
+        <div class="controls-title">
+          <h2 id="choice-title">Escolha seu feitiço</h2><span id="choice-help">Sua escolha fica em segredo até a
+            revelação.</span>
+        </div>
+        <div class="spells"><button class="spell fire" data-element="fogo"><span
+              class="spell-icon">♨</span><span><strong>Fogo</strong><small>Vence
+                planta</small></span><kbd>1</kbd></button><button class="spell leaf" data-element="planta"><span
+              class="spell-icon">❧</span><span><strong>Planta</strong><small>Vence
+                água</small></span><kbd>2</kbd></button><button class="spell water" data-element="agua"><span
+              class="spell-icon">≈</span><span><strong>Água</strong><small>Vence
+                fogo</small></span><kbd>3</kbd></button></div><button id="rematch" class="primary" hidden>Aceitar
+          revanche ↻</button>
+        <p id="rematch-note" hidden></p>
+      </div>
+      <div class="session-bar"><span id="session-score">PARTIDAS NA SESSÃO • 0 : 0</span><span id="version"></span><span
+          id="latency">Sincronizando relógio…</span></div>
     </section>
     <div id="message" class="message" role="alert" hidden></div>
   </main>
 </body>
+
 </html>

@@ -4,7 +4,7 @@ import { io as connect } from 'socket.io-client';
 import { createGameServer } from '../server/app.js';
 
 async function setup(t) {
-  const server = createGameServer({ logger: () => {}, roomOptions: { revealMs: 20 } });
+  const server = createGameServer({ logger: () => { }, roomOptions: { revealMs: 20 } });
   await new Promise(resolve => server.http.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.http.address().port}`;
   const clients = [];

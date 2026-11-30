@@ -15,7 +15,7 @@ on('disconnect', () => {
 on('connect_error', () => { state.connected = false; render(); });
 on('room:state', room => { if (applyRoom(room)) render(); });
 on('action:error', response => message(response.message));
-async function action(event, payload = {}, after = () => {}) {
+async function action(event, payload = {}, after = () => { }) {
   if (state.busy) return;
   state.busy = true; render();
   try { const result = await send(event, payload); after(result); }

@@ -6,13 +6,17 @@ import { resolveRound } from '../server/rules.js';
 function fixture() {
   let now = 1000, next = 0;
   const timers = new Map(), sent = [];
-  const rooms = new Rooms({ now: () => now, setTimer: (fn, ms) => { timers.set(++next, { fn, ms }); return next; },
-    clearTimer: id => timers.delete(id), emit: (id, state) => sent.push({ id, state }) });
+  const rooms = new Rooms({
+    now: () => now, setTimer: (fn, ms) => { timers.set(++next, { fn, ms }); return next; },
+    clearTimer: id => timers.delete(id), emit: (id, state) => sent.push({ id, state })
+  });
   const { code } = rooms.create('a'); rooms.join('b', code);
   const r = rooms.get('a');
-  return { rooms, r, timers, sent, time: value => { now = value; },
+  return {
+    rooms, r, timers, sent, time: value => { now = value; },
     choice: (id, element, override = {}) => rooms.choose(id, { matchId: r.matchId, roundId: r.roundId, element, ...override }),
-    tick: () => { const [id, timer] = timers.entries().next().value; timers.delete(id); now += timer.ms; timer.fn(); } };
+    tick: () => { const [id, timer] = timers.entries().next().value; timers.delete(id); now += timer.ms; timer.fn(); }
+  };
 }
 const error = code => e => e.code === code;
 
